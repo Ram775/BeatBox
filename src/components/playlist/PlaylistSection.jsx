@@ -1,4 +1,5 @@
-import { Plus, Music, ListMusic, ArrowUpRight } from "lucide-react";
+
+import { Plus, Music, ArrowUpRight } from "lucide-react";
 import SectionHeader from "../common/SectionHeader";
 
 export default function PlaylistSection({
@@ -6,6 +7,13 @@ export default function PlaylistSection({
   onSelect,
   onCreate,
 }) {
+  const gradients = [
+    "from-fuchsia-500/30 to-purple-900/60",
+    "from-indigo-500/30 to-purple-900/60",
+    "from-pink-500/30 to-rose-900/60",
+    "from-violet-500/30 to-blue-900/60",
+  ];
+
   return (
     <section className="mb-8">
       <SectionHeader
@@ -23,17 +31,10 @@ export default function PlaylistSection({
             onClick={() => onSelect?.(playlist)}
             className="group relative min-w-0 overflow-hidden rounded-2xl border border-white/[0.06] bg-[#15151b] p-3 text-left transition-all duration-300 hover:-translate-y-1 hover:border-fuchsia-500/30 hover:bg-[#1b1722] hover:shadow-xl hover:shadow-fuchsia-950/20 sm:p-4"
           >
-            {/* Artwork */}
             <div className="relative aspect-square overflow-hidden rounded-xl bg-gradient-to-br from-purple-600/40 via-fuchsia-500/20 to-zinc-900">
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${
-                  index % 4 === 0
-                    ? "from-fuchsia-500/30 to-purple-900/60"
-                    : index % 4 === 1
-                    ? "from-indigo-500/30 to-purple-900/60"
-                    : index % 4 === 2
-                    ? "from-pink-500/30 to-rose-900/60"
-                    : "from-violet-500/30 to-blue-900/60"
+                  gradients[index % gradients.length]
                 }`}
               />
 
@@ -50,13 +51,11 @@ export default function PlaylistSection({
                 </div>
               </div>
 
-              {/* Hover Icon */}
               <div className="absolute bottom-3 right-3 flex h-10 w-10 translate-y-3 items-center justify-center rounded-full bg-fuchsia-500 text-white opacity-0 shadow-lg shadow-fuchsia-500/30 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                 <ArrowUpRight size={19} />
               </div>
             </div>
 
-            {/* Playlist Info */}
             <div className="mt-3 min-w-0">
               <h3 className="truncate text-sm font-semibold text-white transition-colors group-hover:text-fuchsia-300">
                 {playlist.name}
@@ -83,6 +82,7 @@ export default function PlaylistSection({
           </div>
 
           <span className="text-sm font-semibold">Create new</span>
+
           <span className="text-xs text-zinc-600 transition-colors group-hover:text-fuchsia-400/70">
             Make it yours
           </span>

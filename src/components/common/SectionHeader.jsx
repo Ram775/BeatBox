@@ -1,44 +1,53 @@
 
+import { memo } from "react";
 import { ArrowRight } from "lucide-react";
 
-export default function SectionHeader({
+function SectionHeader({
   title,
   subtitle,
-  action,
+  actionLabel = "View All",
   onAction,
+  icon: Icon,
 }) {
   return (
     <div className="mb-6 flex items-end justify-between gap-4">
-
-      {/* Heading */}
       <div className="min-w-0">
-        <div className="mb-2 h-[3px] w-8 rounded-full bg-gradient-to-r from-fuchsia-500 to-violet-500" />
+        <div className="flex items-center gap-2">
+          {Icon && (
+            <Icon
+              size={17}
+              className="shrink-0 text-purple-400"
+            />
+          )}
 
-        <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl lg:text-[26px]">
-          {title}
-        </h2>
+          <h2 className="truncate text-xl font-bold tracking-tight text-white sm:text-2xl">
+            {title}
+          </h2>
+        </div>
 
         {subtitle && (
-          <p className="mt-1.5 text-sm leading-relaxed text-zinc-500">
+          <p className="mt-2 text-sm text-white/45">
             {subtitle}
           </p>
         )}
       </div>
 
-      {/* Action */}
-      {action && (
+      {onAction && (
         <button
+          type="button"
           onClick={onAction}
-          className="group mb-0.5 flex shrink-0 items-center gap-1.5 rounded-full border border-white/[0.07] bg-white/[0.03] px-3.5 py-2 text-xs font-semibold text-zinc-400 transition-all duration-300 hover:border-fuchsia-500/30 hover:bg-fuchsia-500/10 hover:text-fuchsia-400 sm:text-sm"
+          className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold text-white/65 transition hover:border-purple-400/40 hover:bg-purple-500/10 hover:text-white"
         >
-          {action}
+          {actionLabel}
 
           <ArrowRight
-            size={14}
-            className="transition-transform duration-300 group-hover:translate-x-0.5"
+            size={15}
+            className="transition-transform group-hover:translate-x-1"
           />
         </button>
       )}
     </div>
   );
 }
+
+export default memo(SectionHeader);

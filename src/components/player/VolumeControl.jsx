@@ -1,55 +1,81 @@
-import { Volume2, VolumeX } from "lucide-react";
 
-export default function VolumeControl({ volume = 0.7, onChange }) {
-  const muted = volume === 0;
-  const percentage = Math.round(volume * 100);
+import { memo, useState } from "react";
+import {
+  Volume,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+
+function VolumeControl({
+  volume = 0.7,
+  onVolumeChange,
+}) {
+  const [previousVolume, setPreviousVolume] = useState(0.7);
+
+  const safeVolume = Math.max(
+    0,
+    Math.min(1, Number(volume) || 0)
+  );
+
+  const handleVolumeChange = (event) => {
+    const value = Number(event.target.value);
+
+    if (value > 0) {
+      setPreviousVolume(value);
+    }
+
+    onVolumeChange?.(value);
+  };
+
+  const toggleMute = () => {
+    if (safeVolume > 0) {
+      setPreviousVolume(safeVolume);
+      onVolumeChange?.(0);
+    } else {
+      onVolumeChange?.(previousVolume || 0.7);
+    }
+  };
+
+  const VolumeIcon =
+    safeVolume === 0
+      ? VolumeX
+      : safeVolume < 0.35
+        ? Volume
+        : safeVolume < 0.7
+          ? Volume1
+          : Volume2;
 
   return (
-    <div className="group flex items-center gap-3 rounded-full border border-white/[0.06] bg-white/[0.025] px-3 py-2 transition-colors hover:bg-white/[0.05]">
-      {/* Mute / Unmute */}
+    <div className="flex w-36 items-center gap-3">
       <button
         type="button"
-        aria-label={muted ? "Unmute volume" : "Mute volume"}
-        onClick={() => onChange?.(muted ? 0.7 : 0)}
-        className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-400 transition-all hover:bg-white/[0.06] hover:text-fuchsia-400 active:scale-90"
+        onClick={toggleMute}
+        aria-label={safeVolume === 0 ? "Unmute" : "Mute"}
+        className="rounded-lg p-2 text-gray-400 transition hover:bg-white/[0.06] hover:text-white"
       >
-        {muted ? (
-          <VolumeX size={18} />
-        ) : (
-          <Volume2 size={18} />
-        )}
+        <VolumeIcon size={19} />
       </button>
 
-      {/* Volume Slider */}
-      <div className="relative flex w-20 items-center sm:w-24">
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10 transition-all group-hover:h-2">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-500 transition-[width] duration-150"
-            style={{ width: `${percentage}%` }}
-          />
-        </div>
+      <input
+        type="range"
+        min={0}
+        max={1}
+        step={0.01}
+        value={safeVolume}
+        onChange={handleVolumeChange}
+        aria-label="Volume"
+        className="h-1 w-full cursor-pointer appearance-none rounded-full accent-violet-500"
+        style={{
+          background: `linear-gradient(to right, #a78bfa ${safeVolume * 100}%, rgba(255,255,255,0.12) ${safeVolume * 100}%)`,
+        }}
+      />
 
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={volume}
-          onChange={(e) => onChange?.(Number(e.target.value))}
-          aria-label="Volume"
-          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-        />
-
-        <span
-          className="pointer-events-none absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-fuchsia-500 opacity-0 shadow-[0_0_8px_rgba(217,70,239,0.5)] transition-opacity group-hover:opacity-100"
-          style={{ left: `${percentage}%` }}
-        />
-      </div>
-
-      {/* Volume Percentage */}
-      <span className="w-8 text-right text-[10px] font-medium tabular-nums text-zinc-500">
-        {percentage}%
+      <span className="w-8 text-right text-[10px] tabular-nums text-gray-500">
+        {Math.round(safeVolume * 100)}%
       </span>
     </div>
   );
 }
+
+export default memo(VolumeControl);

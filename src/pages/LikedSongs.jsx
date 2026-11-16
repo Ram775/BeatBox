@@ -1,83 +1,85 @@
-import { Heart, Sparkles } from "lucide-react";
-import { TrackList } from "../components/music/TrackList";
+
+import { memo } from "react";
+import { Heart, Play, Music2 } from "lucide-react";
+import TrackList from "../components/music/TrackList";
 import EmptyState from "../components/common/EmptyState";
 
-export default function LikedSongs({
+function LikedSongs({
   songs = [],
   current,
   playing,
   onPlay,
   onLike,
   isLiked,
-  onMore,
 }) {
+  const handlePlayAll = () => {
+    if (songs.length) {
+      onPlay?.(songs[0], songs);
+    }
+  };
+
   return (
-    <main className="relative min-h-full overflow-hidden px-4 py-6 sm:px-5 md:px-8 md:py-8">
-      {/* Ambient Background */}
-      <div className="pointer-events-none absolute -right-32 top-0 h-80 w-80 rounded-full bg-fuchsia-600/[0.06] blur-[120px]" />
+    <div className="space-y-8">
+      {/* Hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-rose-950/70 via-[#211020] to-[#0c0c14] p-6 sm:p-9">
+        <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-rose-500/15 blur-3xl" />
 
-      {/* Header */}
-      <section className="relative mb-8 overflow-hidden rounded-3xl border border-white/[0.06] bg-gradient-to-br from-[#251323] via-[#17121c] to-[#111116] p-5 sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-fuchsia-500/10 blur-3xl" />
-
-        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center">
-          {/* Heart Artwork */}
-          <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-fuchsia-500 to-purple-700 shadow-xl shadow-fuchsia-950/30 sm:h-32 sm:w-32">
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end">
+          <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-rose-500 to-pink-700 shadow-2xl shadow-rose-950/30 sm:h-48 sm:w-48">
             <Heart
-              size={52}
-              strokeWidth={1.5}
-              className="fill-white text-white drop-shadow-lg sm:h-16 sm:w-16"
-            />
-
-            <Sparkles
-              size={18}
-              className="absolute right-3 top-3 text-white/70"
+              size={78}
+              fill="white"
+              strokeWidth={1.2}
+              className="text-white"
             />
           </div>
 
-          {/* Header Details */}
           <div className="min-w-0">
-            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-fuchsia-300">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-rose-300">
               Your Collection
             </p>
 
-            <h1 className="text-3xl font-black tracking-tight text-white sm:text-5xl">
+            <h1 className="text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Liked Songs
             </h1>
 
-            <p className="mt-2 max-w-xl text-sm text-zinc-400 sm:text-base">
-              Your personal collection of favorites. All the songs you love, in one place.
-            </p>
-
-            <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/[0.06] bg-black/20 px-3 py-1.5 text-xs text-zinc-400">
-              <Heart size={13} className="fill-fuchsia-500 text-fuchsia-500" />
-              <span>
-                {songs.length} {songs.length === 1 ? "song" : "songs"}
-              </span>
+            <div className="mt-4 flex items-center gap-2 text-sm text-gray-400">
+              <Music2 size={16} />
+              <span>{songs.length} songs</span>
             </div>
+
+            <button
+              type="button"
+              onClick={handlePlayAll}
+              disabled={!songs.length}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-rose-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-rose-600/20 transition hover:bg-rose-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Play size={17} fill="currentColor" />
+              Play All
+            </button>
           </div>
         </div>
       </section>
 
-      {/* Liked Tracks */}
-      <section className="relative">
+      {/* Songs */}
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-white">
+            Your Favourite Tracks
+          </h2>
+
+          <span className="text-xs text-gray-500">
+            {songs.length} tracks
+          </span>
+        </div>
+
         {songs.length === 0 ? (
           <EmptyState
             title="No liked songs yet"
-            description="Tap the heart on a song to save it here."
+            description="Tap the heart icon on any song to add it to your favourites."
           />
         ) : (
-          <>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-bold text-white">
-                Your favorites
-              </h2>
-
-              <span className="text-xs text-zinc-500">
-                Recently collected
-              </span>
-            </div>
-
+          <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.015]">
             <TrackList
               songs={songs}
               current={current}
@@ -85,11 +87,12 @@ export default function LikedSongs({
               onPlay={onPlay}
               onLike={onLike}
               isLiked={isLiked}
-              onMore={onMore}
             />
-          </>
+          </div>
         )}
       </section>
-    </main>
+    </div>
   );
 }
+
+export default memo(LikedSongs);

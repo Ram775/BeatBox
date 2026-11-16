@@ -1,45 +1,52 @@
+
+import { memo } from "react";
+
 import HeroSection from "../components/home/HeroSection";
 import MoodSection from "../components/home/MoodSection";
 import TrendingSection from "../components/home/TrendingSection";
 
-export default function Home({
+function Home({
   songs = [],
   current,
   playing,
   onPlay,
   onLike,
   isLiked,
-  onMore,
   onMoodSelect,
   onViewAll,
+  loading = false,
+  error = "",
 }) {
-  return (
-    <main className="relative min-h-full overflow-hidden px-4 py-6 sm:px-5 md:px-8 md:py-8">
-      {/* Ambient background glow */}
-      <div className="pointer-events-none absolute -right-40 top-0 h-96 w-96 rounded-full bg-fuchsia-600/[0.04] blur-[120px]" />
-      <div className="pointer-events-none absolute -left-40 top-[500px] h-96 w-96 rounded-full bg-purple-600/[0.04] blur-[120px]" />
+  const common = {
+    current,
+    playing,
+    onPlay,
+    onLike,
+    isLiked,
+  };
 
-      <div className="relative mx-auto flex max-w-[1600px] flex-col gap-8 sm:gap-10">
-        {/* Hero */}
+  return (
+    <div className="min-h-screen space-y-10 px-4 pb-32 pt-6 sm:space-y-12 sm:px-6 sm:pt-8 lg:px-8">
+      <div className="mx-auto max-w-6xl space-y-10 sm:space-y-12">
         <HeroSection
-          onPlay={() => songs?.[0] && onPlay?.(songs[0])}
+          songs={songs}
+          onPlay={onPlay}
         />
 
-        {/* Mood Selection */}
-        <MoodSection onMoodSelect={onMoodSelect} />
+        <MoodSection
+          onMoodSelect={onMoodSelect}
+        />
 
-        {/* Trending Tracks */}
         <TrendingSection
           songs={songs}
-          current={current}
-          playing={playing}
-          onPlay={onPlay}
-          onLike={onLike}
-          isLiked={isLiked}
-          onMore={onMore}
+          {...common}
+          loading={loading}
+          error={error}
           onViewAll={onViewAll}
         />
       </div>
-    </main>
+    </div>
   );
 }
+
+export default memo(Home);

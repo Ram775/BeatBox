@@ -1,138 +1,158 @@
+
+import { memo } from "react";
 import {
   Play,
   Pause,
   Heart,
-  MoreHorizontal,
   Music2,
 } from "lucide-react";
 
-export default function TrackRow({
+function TrackRow({
   song,
-  index,
+  index = 0,
   current,
   playing,
   onPlay,
   onLike,
   isLiked,
-  onMore,
 }) {
-  const active = current?.id === song.id;
-  const liked = isLiked?.(song) ?? false;
+  if (!song) return null;
+
+  const isCurrent = current?.id === song.id;
+  const liked = Boolean(isLiked?.(song));
+
+  const title = song.name || song.title || "Unknown Track";
+
+  const artist =
+    song.artists?.primary
+      ?.map((artist) => artist.name)
+      .join(", ") ||
+    song.primaryArtists ||
+    song.artist ||
+    "Unknown Artist";
+
+  const artwork =
+    song.image?.[1]?.url ||
+    song.image?.[0]?.url ||
+    song.image ||
+    song.artwork ||
+    "";
+
+  const duration = song.duration
+    ? `${Math.floor(Number(song.duration) / 60)}:${String(
+        Math.floor(Number(song.duration) % 60)
+      ).padStart(2, "0")}`
+    : "--:--";
+
+  const handleLike = (event) => {
+    event.stopPropagation();
+    onLike?.(song);
+  };
 
   return (
     <div
-      className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 transition-all duration-200 sm:px-4 ${
-        active
-          ? "bg-fuchsia-500/[0.08] hover:bg-fuchsia-500/[0.12]"
-          : "hover:bg-white/[0.04]"
-      }`}
+      className={`
+        group flex items-center gap-3 px-3 py-3
+        transition-colors sm:gap-4 sm:px-4
+        ${
+          isCurrent
+            ? "bg-violet-500/[0.08]"
+            : "hover:bg-white/[0.035]"
+        }
+      `}
     >
-      {/* Track Number / Play */}
+      {/* Index / Play */}
       <button
         type="button"
         onClick={() => onPlay?.(song)}
-        aria-label={active && playing ? "Pause song" : "Play song"}
-        className="flex h-9 w-7 shrink-0 items-center justify-center text-zinc-500 transition-colors hover:text-fuchsia-400"
+        aria-label={isCurrent && playing ? "Pause song" : "Play song"}
+        className="flex h-9 w-7 shrink-0 items-center justify-center text-gray-500 transition hover:text-white"
       >
-        {active && playing ? (
-          <span className="flex h-4 items-end gap-[3px]">
-            <span className="h-2 w-[3px] animate-[musicWave_0.7s_ease-in-out_infinite] rounded-full bg-fuchsia-400" />
-            <span className="h-4 w-[3px] animate-[musicWave_0.9s_ease-in-out_infinite] rounded-full bg-fuchsia-400" />
-            <span className="h-2.5 w-[3px] animate-[musicWave_0.6s_ease-in-out_infinite] rounded-full bg-fuchsia-400" />
-          </span>
+        {isCurrent && playing ? (
+          <Pause size={19} fill="currentColor" />
         ) : (
           <>
-            <span
-              className={`text-xs tabular-nums group-hover:hidden ${
-                active ? "text-fuchsia-400" : ""
-              }`}
-            >
-              {active ? (
-                <Play size={17} fill="currentColor" />
-              ) : (
-                index + 1
-              )}
+            <span className="text-xs group-hover:hidden">
+              {String(index + 1).padStart(2, "0")}
             </span>
 
             <Play
-              size={17}
+              size={18}
               fill="currentColor"
-              className="hidden text-white group-hover:block"
+              className="hidden group-hover:block"
             />
           </>
         )}
       </button>
 
       {/* Artwork */}
-      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-zinc-800 sm:h-12 sm:w-12">
-        {song.image ? (
+      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-white/[0.06] sm:h-12 sm:w-12">
+        {artwork ? (
           <img
-            src={song.image}
-            alt={song.title}
+            src={artwork}
+            alt={title}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center">
-            <Music2 size={18} className="text-zinc-500" />
+          <div className="flex h-full w-full items-center justify-center text-gray-500">
+            <Music2 size={20} />
           </div>
         )}
 
-        {active && playing && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-            <Pause size={18} fill="white" className="text-white" />
+        {isCurrent && playing && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/45">
+            <div className="flex h-4 items-end gap-[3px]">
+              <span className="h-2 w-[3px] animate-pulse rounded-full bg-violet-400" />
+              <span className="h-4 w-[3px] animate-pulse rounded-full bg-violet-400 [animation-delay:150ms]" />
+              <span className="h-3 w-[3px] animate-pulse rounded-full bg-violet-400 [animation-delay:300ms]" />
+            </div>
           </div>
         )}
       </div>
 
-      {/* Song Details */}
+      {/* Song details */}
       <button
         type="button"
         onClick={() => onPlay?.(song)}
         className="min-w-0 flex-1 text-left"
       >
         <p
-          className={`truncate text-sm font-medium transition-colors ${
-            active
-              ? "text-fuchsia-400"
-              : "text-white group-hover:text-fuchsia-200"
+          className={`truncate text-sm font-semibold ${
+            isCurrent ? "text-violet-300" : "text-white"
           }`}
         >
-          {song.title}
+          {title}
         </p>
 
-        <p className="mt-0.5 truncate text-xs text-zinc-500 transition-colors group-hover:text-zinc-400">
-          {song.artist || "Unknown Artist"}
+        <p className="mt-1 truncate text-xs text-gray-500">
+          {artist}
         </p>
       </button>
 
-      {/* Actions */}
-      <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-        <button
-          type="button"
-          onClick={() => onLike?.(song)}
-          aria-label={liked ? "Unlike song" : "Like song"}
-          className={`flex h-9 w-9 items-center justify-center rounded-full transition-all hover:bg-white/[0.06] active:scale-90 ${
-            liked
-              ? "text-fuchsia-500"
-              : "text-zinc-500 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
-          }`}
-        >
-          <Heart
-            size={17}
-            className={liked ? "fill-fuchsia-500" : ""}
-          />
-        </button>
+      {/* Like */}
+      <button
+        type="button"
+        onClick={handleLike}
+        aria-label={liked ? "Unlike song" : "Like song"}
+        className={`shrink-0 rounded-full p-2 transition ${
+          liked
+            ? "text-rose-400"
+            : "text-gray-600 opacity-100 hover:text-rose-400 sm:opacity-0 sm:group-hover:opacity-100"
+        }`}
+      >
+        <Heart
+          size={17}
+          fill={liked ? "currentColor" : "none"}
+        />
+      </button>
 
-        <button
-          type="button"
-          onClick={() => onMore?.(song)}
-          aria-label="More options"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-zinc-500 transition-all hover:bg-white/[0.06] hover:text-white active:scale-90 sm:opacity-0 sm:group-hover:opacity-100"
-        >
-          <MoreHorizontal size={19} />
-        </button>
-      </div>
+      {/* Duration */}
+      <span className="w-12 shrink-0 text-right text-xs tabular-nums text-gray-500">
+        {duration}
+      </span>
     </div>
   );
 }
+
+export default memo(TrackRow);

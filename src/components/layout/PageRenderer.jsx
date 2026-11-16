@@ -1,6 +1,5 @@
 
 import { memo } from "react";
-
 import Home from "../../pages/Home";
 import Discover from "../../pages/Discover";
 import SearchPage from "../../pages/Search";
@@ -14,59 +13,76 @@ function PageRenderer({ tab, app }) {
     music,
     query,
     selectedPlaylist,
+    playSong,
     handleSearch,
     setActiveTab,
+    removeSongFromPlaylist,
   } = app;
 
   const common = {
     current: player.current,
     playing: player.playing,
-    onPlay: player.playSong,
+    onPlay: playSong,
     onLike: library.toggleLike,
     isLiked: library.isLiked,
   };
 
-  const pages = {
-    Discover: (
-      <Discover
-        songs={music.songs}
-        onPlay={player.playSong}
-      />
-    ),
+  switch (tab) {
+    case "Discover":
+      return (
+        <Discover
+          songs={music.songs}
+          loading={music.trendingLoading}
+          error={music.trendingError}
+          {...common}
+        />
+      );
 
-    Search: (
-      <SearchPage
-        query={query}
-        songs={music.searchResults}
-        {...common}
-      />
-    ),
+    case "Search":
+      return (
+        <SearchPage
+          query={query}
+          songs={music.searchResults}
+          loading={music.loading}
+          error={music.error}
+          hasMore={music.hasMore}
+          loadingMore={music.loadingMore}
+          onLoadMore={music.loadMoreSearchResults}
+          {...common}
+        />
+      );
 
-    "Liked Songs": (
-      <LikedSongs
-        songs={library.likedSongs}
-        {...common}
-      />
-    ),
+    case "Liked Songs":
+      return (
+        <LikedSongs
+          songs={library.likedSongs}
+          {...common}
+        />
+      );
 
-    Playlist: (
-      <Playlist
-        playlist={selectedPlaylist}
-        {...common}
-      />
-    ),
-  };
+    case "Playlist":
+      return (
+        <Playlist
+          playlist={selectedPlaylist}
+          onRemoveSong={(songId) =>
+            removeSongFromPlaylist(selectedPlaylist?.id, songId)
+          }
+          {...common}
+        />
+      );
 
-  return (
-    pages[tab] ?? (
-      <Home
-        songs={music.songs}
-        {...common}
-        onMoodSelect={handleSearch}
-        onViewAll={() => setActiveTab("Search")}
-      />
-    )
-  );
+    default:
+      return (
+        <Home
+          songs={music.songs}
+          loading={music.trendingLoading}
+          error={music.trendingError}
+          onMoodSelect={handleSearch}
+          onViewAll={() => setActiveTab("Search")}
+          {...common}
+        />
+      );
+  }
 }
 
 export default memo(PageRenderer);

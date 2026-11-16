@@ -1,264 +1,290 @@
 
+import { memo, useState } from "react";
 import {
   Home,
   Compass,
   Heart,
-  ListMusic,
   Plus,
   Music2,
-  X,
   Headphones,
-  ChevronRight,
-  AudioLines,
+  X,
+  ListMusic,
 } from "lucide-react";
 
-const navItems = [
-  { label: "Home", icon: Home },
-  { label: "Discover", icon: Compass },
-  { label: "Liked Songs", icon: Heart },
+const navigation = [
+  { name: "Home", icon: Home },
+  { name: "Discover", icon: Compass },
+  { name: "Liked Songs", icon: Heart },
 ];
 
-export default function Sidebar({
-  tab,
+function Sidebar({
+  activeTab,
   setTab,
   likedCount = 0,
   playlists = [],
-  onCreate,
-  open = false,
+  onCreatePlaylist,
+  onOpenPlaylist,
+  mobileOpen = false,
   onClose,
 }) {
+  const [creating, setCreating] = useState(false);
+  const [playlistName, setPlaylistName] = useState("");
+
+  const handleCreatePlaylist = (event) => {
+    event.preventDefault();
+
+    const name = playlistName.trim();
+    if (!name) return;
+
+    onCreatePlaylist?.(name);
+    setPlaylistName("");
+    setCreating(false);
+    onClose?.();
+  };
+
+  const handleNavigation = (name) => {
+    setTab?.(name);
+    onClose?.();
+  };
+
+  const handlePlaylistClick = (playlist) => {
+    if (onOpenPlaylist) {
+      onOpenPlaylist(playlist);
+    } else {
+      setTab?.("Playlist");
+    }
+
+    onClose?.();
+  };
+
   return (
     <>
-      {/* Mobile Overlay */}
-      <div
-        className={`fixed inset-0 z-40 bg-black/70 backdrop-blur-sm transition-opacity duration-300 lg:hidden ${
-          open
-            ? "visible opacity-100"
-            : "invisible opacity-0"
-        }`}
-        onClick={onClose}
-      />
+      {mobileOpen && (
+        <button
+          type="button"
+          aria-label="Close sidebar overlay"
+          onClick={onClose}
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-sm lg:hidden"
+        />
+      )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-white/[0.06] bg-[#0d0c13] transition-transform duration-300 ease-out lg:translate-x-0 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`
+          fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col
+          border-r border-white/[0.07] bg-[#0b0b12]
+          transition-transform duration-300
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
+          lg:translate-x-0
+        `}
       >
-        {/* Ambient Glow */}
-        <div className="pointer-events-none absolute left-0 top-0 h-64 w-full bg-gradient-to-b from-fuchsia-500/[0.06] to-transparent" />
-
         {/* Brand */}
-        <div className="relative flex items-center justify-between px-5 pb-8 pt-6">
-
+        <div className="flex h-[76px] shrink-0 items-center justify-between px-6">
           <button
             type="button"
-            onClick={() => setTab("Home")}
-            className="group flex items-center gap-3"
+            onClick={() => handleNavigation("Home")}
+            className="flex items-center gap-3"
           >
-            <div className="relative flex h-11 w-11 items-center justify-center rounded-[14px] bg-gradient-to-br from-fuchsia-500 via-purple-500 to-violet-600 shadow-lg shadow-fuchsia-500/20 transition-transform duration-300 group-hover:scale-105">
-              <AudioLines size={23} className="text-white" />
-
-              <div className="absolute inset-0 rounded-[14px] bg-white/10 opacity-0 transition-opacity group-hover:opacity-100" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 shadow-lg shadow-violet-500/20">
+              <Headphones size={22} className="text-white" />
             </div>
 
-            <div className="text-left">
-              <span className="block text-[23px] font-black tracking-tight text-white">
-                BeatBox<span className="text-fuchsia-400">.</span>
-              </span>
-
-              <span className="block text-[9px] font-bold uppercase tracking-[0.22em] text-zinc-600">
-                Music for your soul
-              </span>
-            </div>
+            <span className="text-xl font-bold tracking-tight text-white">
+              Svara<span className="text-violet-400">.</span>
+            </span>
           </button>
 
           <button
             type="button"
             onClick={onClose}
             aria-label="Close sidebar"
-            className="rounded-lg p-2 text-zinc-500 transition hover:bg-white/5 hover:text-white lg:hidden"
+            className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white lg:hidden"
           >
-            <X size={19} />
+            <X size={20} />
           </button>
         </div>
 
-        {/* Navigation */}
-        <div className="relative px-4">
-
-          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-600">
-            Discover
+        {/* Main navigation */}
+        <div className="px-4 pt-5">
+          <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
+            Menu
           </p>
 
-          <nav className="flex flex-col gap-1">
-
-            {navItems.map(({ label, icon: Icon }) => {
-              const active = tab === label;
+          <nav className="space-y-1">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.name;
 
               return (
                 <button
-                  key={label}
+                  key={item.name}
                   type="button"
-                  onClick={() => setTab(label)}
-                  className={`group relative flex items-center gap-3.5 overflow-hidden rounded-xl px-3.5 py-3 text-sm font-medium transition-all duration-200 ${
-                    active
-                      ? "bg-gradient-to-r from-fuchsia-500/[0.14] to-purple-500/[0.04] text-fuchsia-400"
-                      : "text-zinc-500 hover:bg-white/[0.04] hover:text-white"
-                  }`}
+                  onClick={() => handleNavigation(item.name)}
+                  className={`
+                    flex w-full items-center gap-3 rounded-xl px-3 py-3
+                    text-sm font-medium transition-all
+                    ${
+                      active
+                        ? "bg-violet-500/15 text-violet-300"
+                        : "text-gray-400 hover:bg-white/[0.05] hover:text-white"
+                    }
+                  `}
                 >
-                  {/* Active Indicator */}
-                  {active && (
-                    <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-fuchsia-500 shadow-[0_0_12px_rgba(217,70,239,0.6)]" />
-                  )}
-
                   <Icon
                     size={19}
-                    strokeWidth={active ? 2.2 : 1.8}
-                    className={`transition-transform duration-200 ${
-                      active
-                        ? "text-fuchsia-400"
-                        : "group-hover:scale-110"
-                    }`}
+                    className={active ? "text-violet-400" : ""}
                   />
 
-                  <span>{label}</span>
+                  <span>{item.name}</span>
 
-                  {label === "Liked Songs" && likedCount > 0 && (
-                    <span
-                      className={`ml-auto rounded-md px-2 py-0.5 text-[10px] font-bold ${
-                        active
-                          ? "bg-fuchsia-500/15 text-fuchsia-400"
-                          : "bg-white/[0.04] text-zinc-500"
-                      }`}
-                    >
+                  {item.name === "Liked Songs" && likedCount > 0 && (
+                    <span className="ml-auto rounded-full bg-white/[0.07] px-2 py-0.5 text-xs text-gray-300">
                       {likedCount}
                     </span>
-                  )}
-
-                  {active && (
-                    <ChevronRight
-                      size={15}
-                      className="ml-auto text-fuchsia-400/60"
-                    />
                   )}
                 </button>
               );
             })}
-
           </nav>
         </div>
 
         {/* Library */}
-        <div className="relative mt-8 flex min-h-0 flex-1 flex-col px-4">
-
+        <div className="mt-9 flex min-h-0 flex-1 flex-col px-4">
           <div className="mb-3 flex items-center justify-between px-3">
-
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-600">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
               Your Library
             </p>
 
             <button
               type="button"
-              onClick={onCreate}
-              title="Create playlist"
+              onClick={() => setCreating((value) => !value)}
               aria-label="Create playlist"
-              className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/[0.06] bg-white/[0.02] text-zinc-500 transition-all hover:border-fuchsia-500/20 hover:bg-fuchsia-500/10 hover:text-fuchsia-400 active:scale-95"
+              className="rounded-lg p-1.5 text-gray-400 transition hover:bg-violet-500/15 hover:text-violet-300"
             >
-              <Plus size={16} />
+              <Plus size={19} />
             </button>
-
           </div>
 
-          {/* Playlist List */}
-          <div className="flex flex-col gap-1 overflow-y-auto pr-1 [scrollbar-width:thin] [scrollbar-color:#27212e_transparent]">
+          {/* Create playlist form */}
+          {creating && (
+            <form
+              onSubmit={handleCreatePlaylist}
+              className="mb-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3"
+            >
+              <input
+                autoFocus
+                value={playlistName}
+                onChange={(event) => setPlaylistName(event.target.value)}
+                placeholder="Playlist name..."
+                maxLength={50}
+                className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-violet-500"
+              />
 
-            {playlists.length > 0 ? (
-              playlists.map((playlist) => (
+              <div className="mt-3 flex gap-2">
                 <button
-                  key={playlist.id}
-                  type="button"
-                  onClick={() => setTab("Playlist")}
-                  className="group flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-all duration-200 hover:bg-white/[0.04]"
+                  type="submit"
+                  disabled={!playlistName.trim()}
+                  className="flex-1 rounded-lg bg-violet-600 py-2 text-xs font-semibold text-white transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/[0.04] bg-gradient-to-br from-white/[0.06] to-white/[0.02] text-zinc-500 transition-all group-hover:border-fuchsia-500/20 group-hover:text-fuchsia-400">
-                    <ListMusic size={17} />
-                  </div>
-
-                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-zinc-500 transition-colors group-hover:text-white">
-                    {playlist.name}
-                  </span>
-
-                  <ChevronRight
-                    size={14}
-                    className="text-zinc-700 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
-                  />
+                  Create
                 </button>
-              ))
-            ) : (
-              <button
-                type="button"
-                onClick={onCreate}
-                className="group rounded-xl border border-dashed border-white/[0.07] px-3 py-4 text-left transition hover:border-fuchsia-500/20 hover:bg-fuchsia-500/[0.03]"
-              >
-                <div className="flex items-center gap-2 text-xs text-zinc-600 transition group-hover:text-fuchsia-400">
-                  <Plus size={15} />
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCreating(false);
+                    setPlaylistName("");
+                  }}
+                  className="rounded-lg bg-white/[0.06] px-3 py-2 text-xs text-gray-300 hover:bg-white/10"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Playlist list */}
+          <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pb-5">
+            {playlists.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-white/[0.08] px-4 py-6 text-center">
+                <ListMusic
+                  size={25}
+                  className="mx-auto mb-2 text-gray-600"
+                />
+
+                <p className="text-xs font-medium text-gray-400">
+                  No playlists yet
+                </p>
+
+                <p className="mt-1 text-[11px] text-gray-600">
                   Create your first playlist
-                </div>
-              </button>
+                </p>
+              </div>
+            ) : (
+              playlists.map((playlist) => {
+                const active =
+                  activeTab === "Playlist" &&
+                  playlist.id === playlists.find(
+                    (item) => item.id === playlist.id
+                  )?.id;
+
+                return (
+                  <button
+                    key={playlist.id}
+                    type="button"
+                    onClick={() => handlePlaylistClick(playlist)}
+                    className={`
+                      flex w-full items-center gap-3 rounded-xl px-3 py-2.5
+                      text-left transition-all
+                      ${
+                        active
+                          ? "bg-violet-500/15 text-violet-300"
+                          : "text-gray-400 hover:bg-white/[0.05] hover:text-white"
+                      }
+                    `}
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/[0.06]">
+                      <Music2 size={17} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">
+                        {playlist.name}
+                      </p>
+
+                      <p className="mt-0.5 text-[10px] text-gray-500">
+                        {playlist.songs?.length || 0} songs
+                      </p>
+                    </div>
+                  </button>
+                );
+              })
             )}
-
           </div>
-
         </div>
 
-        {/* Bottom Promo */}
-        <div className="relative mx-4 mb-5 mt-4">
-
-          <div className="group relative overflow-hidden rounded-2xl border border-fuchsia-500/[0.12] bg-gradient-to-br from-[#25132f] via-[#17101f] to-[#110e16] p-4">
-
-            {/* Glow */}
-            <div className="absolute -right-8 -top-8 h-24 w-24 rounded-full bg-fuchsia-500/15 blur-2xl transition-all group-hover:bg-fuchsia-500/25" />
-
-            <div className="relative">
-
-              <div className="mb-3 flex items-center justify-between">
-
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-fuchsia-500/10 text-fuchsia-400">
-                  <Headphones size={17} />
-                </div>
-
-                <span className="rounded-full border border-fuchsia-500/20 bg-fuchsia-500/10 px-2 py-1 text-[8px] font-bold uppercase tracking-wider text-fuchsia-400">
-                  Made for you
-                </span>
-
-              </div>
-
-              <p className="text-sm font-bold text-white">
-                Your music universe
-              </p>
-
-              <p className="mt-1 text-[11px] leading-5 text-zinc-500">
-                Discover new sounds. Find your vibe. Feel every beat.
-              </p>
-
-              {/* Decorative Equalizer */}
-              <div className="mt-3 flex h-5 items-end gap-1">
-                {[8, 15, 10, 18, 7, 14, 20, 9, 15].map((height, index) => (
-                  <span
-                    key={index}
-                    className="w-1 rounded-full bg-gradient-to-t from-violet-500 to-fuchsia-400 opacity-70"
-                    style={{ height: `${height}px` }}
-                  />
-                ))}
-              </div>
-
+        {/* Bottom card */}
+        <div className="shrink-0 p-4">
+          <div className="rounded-2xl border border-violet-400/10 bg-gradient-to-br from-violet-500/15 to-fuchsia-500/[0.04] p-4">
+            <div className="mb-2 flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/20">
+              <Headphones size={18} className="text-violet-300" />
             </div>
 
+            <p className="text-sm font-semibold text-white">
+              Music for your mood
+            </p>
+
+            <p className="mt-1 text-xs leading-relaxed text-gray-400">
+              Discover songs and create your own collection.
+            </p>
           </div>
 
+          <p className="mt-4 text-center text-[10px] text-gray-600">
+            Svara Music Player
+          </p>
         </div>
-
       </aside>
     </>
   );
 }
+
+export default memo(Sidebar);

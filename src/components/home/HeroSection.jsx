@@ -1,105 +1,61 @@
 
-import { Play, Sparkles, Headphones, AudioLines } from "lucide-react";
+import { memo } from "react";
+import { Play, Headphones, Sparkles } from "lucide-react";
 
-export default function HeroSection({ onPlay }) {
+function HeroSection({ songs = [], onPlay }) {
+  const featuredSong = songs[0];
+
   return (
-    <section className="group relative mb-10 min-h-[340px] overflow-hidden rounded-[28px] border border-white/[0.08] bg-[#100d18]">
+    <section className="relative isolate min-h-[300px] overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-br from-[#30205e] via-[#191333] to-[#10101c] px-6 py-9 sm:min-h-[340px] sm:px-10 sm:py-12">
+      <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-purple-500/20 blur-[90px]" />
+      <div className="pointer-events-none absolute -bottom-28 left-1/3 h-64 w-64 rounded-full bg-fuchsia-500/15 blur-[90px]" />
 
-      {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#30113f] via-[#171020] to-[#0b0b10]" />
-
-      {/* Ambient Lights */}
-      <div className="absolute -right-20 -top-32 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-[100px] transition-all duration-1000 group-hover:bg-fuchsia-600/30" />
-
-      <div className="absolute -bottom-40 left-1/4 h-80 w-80 rounded-full bg-violet-600/15 blur-[100px]" />
-
-      {/* Grid Texture */}
-      <div className="absolute inset-0 opacity-[0.035] [background-image:linear-gradient(rgba(255,255,255,0.5)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.5)_1px,transparent_1px)] [background-size:40px_40px]" />
-
-      {/* Content */}
-      <div className="relative z-10 flex min-h-[340px] items-center px-6 py-10 sm:px-10 lg:px-14">
-
-        <div className="max-w-xl">
-
-          {/* Badge */}
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-fuchsia-400/20 bg-fuchsia-500/[0.08] px-3.5 py-2 text-[10px] font-bold tracking-[0.18em] text-fuchsia-300 sm:text-xs">
-            <Sparkles size={14} />
-            YOUR MUSIC. YOUR MOOD.
-          </div>
-
-          {/* Heading */}
-          <h1 className="text-4xl font-black leading-[1.05] tracking-[-0.04em] text-white sm:text-6xl lg:text-7xl">
-            Feel every
-            <span className="mt-1 block bg-gradient-to-r from-fuchsia-400 via-pink-300 to-violet-400 bg-clip-text text-transparent">
-              beat.
-            </span>
-          </h1>
-
-          <p className="mt-5 max-w-md text-sm leading-7 text-zinc-400 sm:text-base">
-            Discover the music you love. Explore trending hits,
-            find your vibe, and make every moment sound better.
-          </p>
-
-          {/* Actions */}
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-
-            <button
-              onClick={onPlay}
-              className="group/btn inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-fuchsia-500 to-purple-500 px-6 py-3.5 text-sm font-bold text-white shadow-xl shadow-fuchsia-500/20 transition-all duration-300 hover:-translate-y-1 hover:shadow-fuchsia-500/40 active:scale-95"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20">
-                <Play size={14} fill="currentColor" />
-              </span>
-              Start listening
-            </button>
-
-            <div className="flex items-center gap-2 text-xs font-medium text-zinc-500">
-              <Headphones size={16} className="text-fuchsia-400" />
-              <span>Made for your vibe</span>
-            </div>
-
-          </div>
+      <div className="relative z-10 flex min-h-[220px] flex-col justify-center sm:min-h-[240px]">
+        <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-purple-300/20 bg-purple-300/10 px-3 py-1.5 text-xs font-semibold text-purple-200">
+          <Sparkles size={14} />
+          YOUR MUSIC, YOUR MOMENT
         </div>
 
-        {/* Vinyl Illustration */}
-        <div className="pointer-events-none absolute -right-16 top-1/2 hidden -translate-y-1/2 items-center justify-center lg:flex">
+        <h1 className="max-w-2xl text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+          Feel every
+          <span className="block bg-gradient-to-r from-purple-300 via-fuchsia-300 to-pink-300 bg-clip-text text-transparent">
+            beat.
+          </span>
+        </h1>
 
-          <div className="absolute h-[420px] w-[420px] rounded-full bg-fuchsia-500/10 blur-[70px]" />
+        <p className="mt-4 max-w-md text-sm leading-6 text-white/60 sm:text-base">
+          Discover your sound, explore new favourites and make every moment yours.
+        </p>
 
-          <div className="relative flex h-[360px] w-[360px] items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.025]">
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => featuredSong && onPlay?.(featuredSong, songs)}
+            disabled={!featuredSong}
+            className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#171126] shadow-lg shadow-black/20 transition hover:scale-[1.03] hover:bg-purple-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Play size={17} fill="currentColor" />
+            Start Listening
+          </button>
 
-            <div className="absolute inset-5 animate-[spin_18s_linear_infinite] rounded-full border border-white/[0.06] bg-[repeating-radial-gradient(circle,#21162b_0px,#21162b_2px,#100d18_4px,#100d18_7px)] shadow-2xl shadow-black/50">
-
-              <div className="absolute inset-10 rounded-full border border-fuchsia-400/10" />
-              <div className="absolute inset-16 rounded-full border border-white/[0.06]" />
-              <div className="absolute inset-24 rounded-full border border-white/[0.06]" />
-
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="flex h-24 w-24 items-center justify-center rounded-full border-4 border-[#1c1026] bg-gradient-to-br from-fuchsia-500 to-violet-600 shadow-[0_0_40px_rgba(217,70,239,0.3)]">
-                  <AudioLines size={34} className="text-white" />
-                </div>
-              </div>
-
-            </div>
-
-            {/* Floating Equalizer */}
-            <div className="absolute -left-5 top-20 flex items-center gap-1 rounded-2xl border border-white/10 bg-[#17101f]/90 p-4 shadow-2xl backdrop-blur-xl">
-              {[12, 22, 34, 18, 28, 14].map((height, index) => (
-                <span
-                  key={index}
-                  className="w-1 rounded-full bg-gradient-to-t from-violet-500 to-fuchsia-400 animate-pulse"
-                  style={{
-                    height: `${height}px`,
-                    animationDelay: `${index * 100}ms`,
-                  }}
-                />
-              ))}
-            </div>
-
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-3 text-xs font-medium text-white/65">
+            <Headphones size={16} />
+            Discover your vibe
           </div>
         </div>
+      </div>
 
+      <div className="pointer-events-none absolute -right-12 top-1/2 hidden -translate-y-1/2 sm:block lg:right-10">
+        <div className="relative flex h-52 w-52 items-center justify-center rounded-full border border-white/10 bg-gradient-to-br from-[#443078] to-[#151020] shadow-2xl shadow-black/40 lg:h-64 lg:w-64">
+          <div className="absolute inset-3 rounded-full border border-white/10" />
+          <div className="absolute inset-7 rounded-full border border-white/10" />
+          <div className="absolute inset-12 rounded-full border border-white/10" />
+          <div className="absolute inset-[38%] rounded-full bg-gradient-to-br from-fuchsia-300 to-purple-500 shadow-lg shadow-purple-500/40" />
+          <div className="absolute h-2 w-2 rounded-full bg-white/80" />
+        </div>
       </div>
     </section>
   );
 }
+
+export default memo(HeroSection);

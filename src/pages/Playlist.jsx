@@ -1,150 +1,140 @@
-import { ListMusic, Music2, Play, Sparkles } from "lucide-react";
-import { TrackList } from "../components/music/TrackList";
+
+import { memo } from "react";
+import { Music2, ListMusic, Trash2, Play, Clock3 } from "lucide-react";
+import TrackList from "../components/music/TrackList";
 import EmptyState from "../components/common/EmptyState";
 
-export default function Playlist({
+function Playlist({
   playlist,
   current,
   playing,
   onPlay,
   onLike,
   isLiked,
-  onMore,
+  onRemoveSong,
 }) {
-  const songs = playlist?.songs || [];
+  if (!playlist) {
+    return (
+      <EmptyState
+        title="Playlist not found"
+        description="Select a playlist from your library."
+      />
+    );
+  }
+
+  const songs = playlist.songs || [];
+
+  const handlePlayAll = () => {
+    if (songs.length) {
+      onPlay?.(songs[0], songs);
+    }
+  };
 
   return (
-    <main className="relative min-h-full overflow-hidden px-4 py-6 sm:px-6 md:px-8 md:py-8">
-      {/* Ambient background */}
-      <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-[120px]" />
-      <div className="pointer-events-none absolute right-0 top-40 h-72 w-72 rounded-full bg-purple-600/10 blur-[120px]" />
+    <div className="space-y-8">
+      {/* Playlist hero */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/[0.07] bg-gradient-to-br from-violet-950/70 via-[#171126] to-[#0c0c14] p-6 sm:p-9">
+        <div className="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-violet-500/15 blur-3xl" />
 
-      <div className="relative mx-auto max-w-7xl">
-        {/* Playlist Hero */}
-        <section className="relative mb-8 overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#24132f] via-[#17121f] to-[#101014] p-5 sm:p-8 md:p-10">
-          {/* Background decoration */}
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-fuchsia-500/15 blur-[90px]" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-64 w-64 rounded-full bg-purple-500/10 blur-[90px]" />
+        <div className="relative flex flex-col gap-6 sm:flex-row sm:items-end">
+          <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-br from-violet-500/30 to-fuchsia-500/10 shadow-2xl sm:h-48 sm:w-48">
+            <ListMusic
+              size={76}
+              strokeWidth={1.2}
+              className="text-violet-200"
+            />
+          </div>
 
-          <div className="relative flex flex-col items-start gap-6 sm:flex-row sm:items-end">
-            {/* Playlist artwork */}
-            <div className="group relative flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-fuchsia-500 via-purple-600 to-indigo-700 shadow-2xl shadow-purple-900/30 sm:h-48 sm:w-48">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-black/30" />
+          <div className="min-w-0">
+            <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-violet-300">
+              Your Playlist
+            </p>
 
-              <div className="absolute inset-3 rounded-xl border border-white/10" />
+            <h1 className="break-words text-3xl font-bold tracking-tight text-white sm:text-5xl">
+              {playlist.name}
+            </h1>
 
-              <ListMusic
-                size={72}
-                strokeWidth={1.3}
-                className="relative text-white drop-shadow-lg transition-transform duration-500 group-hover:scale-110 sm:h-20 sm:w-20"
-              />
-
-              <div className="absolute bottom-3 right-3 rounded-full bg-black/25 p-2 backdrop-blur-md">
-                <Sparkles size={16} className="text-white/80" />
-              </div>
+            <div className="mt-4 flex items-center gap-2 text-sm text-gray-400">
+              <Music2 size={16} />
+              <span>{songs.length} songs</span>
             </div>
 
-            {/* Playlist details */}
-            <div className="min-w-0 flex-1">
-              <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-fuchsia-400/20 bg-fuchsia-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-fuchsia-300">
-                <Music2 size={13} />
-                Your Playlist
-              </span>
+            <button
+              type="button"
+              onClick={handlePlayAll}
+              disabled={!songs.length}
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-violet-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-violet-600/20 transition hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              <Play size={17} fill="currentColor" />
+              Play All
+            </button>
+          </div>
+        </div>
+      </section>
 
-              <h1 className="break-words text-3xl font-black tracking-tight text-white sm:text-4xl md:text-5xl">
-                {playlist?.name || "Playlist"}
-              </h1>
+      {/* Playlist songs */}
+      <section>
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-bold text-white">
+            Playlist Songs
+          </h2>
 
-              <p className="mt-3 text-sm text-zinc-400">
-                Your personal collection of favorite sounds.
-              </p>
+          <span className="text-xs text-gray-500">
+            {songs.length} tracks
+          </span>
+        </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-3 py-1.5 text-sm text-zinc-300">
-                  <ListMusic size={15} className="text-fuchsia-400" />
-                  <span className="font-semibold text-white">
-                    {songs.length}
-                  </span>
-                  {songs.length === 1 ? "song" : "songs"}
-                </span>
+        {songs.length === 0 ? (
+          <EmptyState
+            title="Your playlist is empty"
+            description="Add songs to this playlist to see them here."
+          />
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-white/[0.06] bg-white/[0.015]">
+            <TrackList
+              songs={songs}
+              current={current}
+              playing={playing}
+              onPlay={onPlay}
+              onLike={onLike}
+              isLiked={isLiked}
+            />
 
-                {songs.length > 0 && (
-                  <span className="text-xs text-zinc-500">
-                    Ready to play
-                  </span>
-                )}
+            {onRemoveSong && (
+              <div className="border-t border-white/[0.06] px-4 py-3">
+                <p className="text-xs text-gray-500">
+                  To remove a song, use the remove action below.
+                </p>
+
+                <div className="mt-3 space-y-2">
+                  {songs.map((song) => (
+                    <div
+                      key={song.id}
+                      className="flex items-center justify-between gap-3"
+                    >
+                      <p className="min-w-0 truncate text-xs text-gray-400">
+                        {song.name || song.title || "Unknown Song"}
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() => onRemoveSong(song.id)}
+                        title="Remove from playlist"
+                        aria-label={`Remove ${song.name || song.title || "song"}`}
+                        className="shrink-0 rounded-lg p-2 text-gray-500 transition hover:bg-red-500/10 hover:text-red-400"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
-
-            {/* Play button */}
-            {songs.length > 0 && (
-              <button
-                onClick={() => onPlay?.(songs[0])}
-                className="group flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-fuchsia-500 to-purple-600 text-white shadow-lg shadow-fuchsia-500/20 transition-all duration-300 hover:scale-110 hover:shadow-fuchsia-500/40 active:scale-95"
-                aria-label="Play playlist"
-              >
-                <Play
-                  size={24}
-                  fill="currentColor"
-                  className="ml-1 transition-transform group-hover:scale-110"
-                />
-              </button>
             )}
           </div>
-        </section>
-
-        {/* Songs section */}
-        <section>
-          {songs.length > 0 ? (
-            <>
-              <div className="mb-5 flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-white sm:text-2xl">
-                    Tracks
-                  </h2>
-                  <p className="mt-1 text-sm text-zinc-500">
-                    Listen to your collection
-                  </p>
-                </div>
-
-                <span className="rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-zinc-400">
-                  {songs.length} tracks
-                </span>
-              </div>
-
-              <TrackList
-                songs={songs}
-                current={current}
-                playing={playing}
-                onPlay={onPlay}
-                onLike={onLike}
-                isLiked={isLiked}
-                onMore={onMore}
-              />
-            </>
-          ) : (
-            <div className="rounded-3xl border border-white/[0.08] bg-white/[0.02] px-4 py-10 text-center sm:px-8">
-              <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-fuchsia-500/20 bg-fuchsia-500/10">
-                <ListMusic size={30} className="text-fuchsia-400" />
-              </div>
-
-              <h2 className="mb-2 text-xl font-bold text-white">
-                This playlist is empty
-              </h2>
-
-              <p className="mx-auto mb-6 max-w-sm text-sm leading-relaxed text-zinc-500">
-                Add your favorite songs and create your own personal music
-                collection.
-              </p>
-
-              <EmptyState
-                title="No songs yet"
-                description="Explore music and start building your playlist."
-              />
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
+        )}
+      </section>
+    </div>
   );
 }
+
+export default memo(Playlist);
